@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="100%" height="100%" style="font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;">
+  <defs>
+    <marker id="arB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="400" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="560" y="36" fill="#0f172a" font-size="16.5" font-weight="800" text-anchor="middle">Representation Geometry: Simplicial Embeddings (Δ₇⁶⁴), Two-Hot Symexp Rewards, and Hard Termination Masking</text>
+
+  <!-- Left Half: Unbounded ELU vs SEM Simplex -->
+  <rect x="24" y="56" width="524" height="322" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="286" y="84" fill="#1e40af" font-size="14" font-weight="700" text-anchor="middle">A. Why Multi-Step Search Benefits from Simplicial Embedding (SEM)</text>
+
+  <!-- Unbounded ELU sketch -->
+  <rect x="44" y="102" width="228" height="170" rx="9" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="158" y="124" fill="#991b1b" font-size="12" font-weight="700" text-anchor="middle">Unbounded LN + ELU (MR.Q)</text>
+  <circle cx="92" cy="215" r="4" fill="#64748b"/>
+  <text x="86" y="233" fill="#475569" font-size="11">z₀</text>
+  <path d="M 92 215 Q 118 192 135 186" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arR)"/>
+  <path d="M 135 186 Q 165 162 186 156" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arR)"/>
+  <path d="M 186 156 Q 222 134 248 132" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2" marker-end="url(#arR)"/>
+  <text x="218" y="154" fill="#dc2626" font-size="10.5" font-weight="700" text-anchor="middle">z̃₃ drifts off-manifold!</text>
+  <text x="158" y="256" fill="#7f1d1d" font-size="11" text-anchor="middle">3-step open-loop norm &amp; scale drift</text>
+
+  <!-- SEM Simplex sketch -->
+  <rect x="296" y="102" width="232" height="170" rx="9" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="412" y="124" fill="#1e40af" font-size="12" font-weight="700" text-anchor="middle">Product Simplex SEM (MRS.Q)</text>
+  <polygon points="412,138 344,232 480,232" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="378" cy="212" r="4" fill="#1d4ed8"/>
+  <circle cx="404" cy="190" r="4" fill="#16a34a"/>
+  <circle cx="430" cy="198" r="4" fill="#16a34a"/>
+  <circle cx="444" cy="176" r="4.5" fill="#16a34a"/>
+  <path d="M 378 212 L 401 193" stroke="#16a34a" stroke-width="2" marker-end="url(#arG)"/>
+  <path d="M 404 190 L 427 197" stroke="#16a34a" stroke-width="2" marker-end="url(#arG)"/>
+  <path d="M 430 198 L 442 179" stroke="#16a34a" stroke-width="2" marker-end="url(#arG)"/>
+  <text x="412" y="256" fill="#1e3a8a" font-size="11" text-anchor="middle">Anchored inside 64 × Δ₇ simplices</text>
+
+  <!-- Mathematical Box for SEM -->
+  <rect x="44" y="284" width="484" height="80" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="286" y="307" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">Proof: Split z_s ∈ ℝ⁵¹² into 64 groups × 8 dims; per-group Softmax → p_g ∈ Δ₇ (Σ p_{g,j} = 1)</text>
+  <text x="286" y="328" fill="#334155" font-size="11.5" text-anchor="middle">Strict L₂ norm bounds: √(64/8) = √8 ≤ ‖z_s‖₂ ≤ √64 = 8, preventing rollout explosion;</text>
+  <text x="286" y="349" fill="#1d4ed8" font-size="11.5" font-weight="600" text-anchor="middle">Smaller entry scale (mean 1/8) shrinks MSE magnitude, requiring λ_Dyn: 1 → 20.</text>
+
+  <!-- Right Half: Two-Hot Symexp & Hard Termination Mask -->
+  <rect x="572" y="56" width="524" height="322" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="834" y="84" fill="#92400e" font-size="14" font-weight="700" text-anchor="middle">B. Cross-Scale Two-Hot Symexp Rewards &amp; Hard Terminal Masking</text>
+
+  <!-- Symexp Axis Diagram -->
+  <rect x="592" y="102" width="484" height="122" rx="9" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="834" y="124" fill="#78350f" font-size="11.5" font-weight="700" text-anchor="middle">65 uniform bins u_k ∈ [-10, 10]  ──symexp(u) = sign(u)(e^|u| - 1)──▶  [-22,025, +22,025]</text>
+  <line x1="624" y1="168" x2="1044" y2="168" stroke="#78350f" stroke-width="2"/>
+  <line x1="624" y1="160" x2="624" y2="176" stroke="#78350f" stroke-width="2"/>
+  <text x="624" y="194" fill="#78350f" font-size="10.5" text-anchor="middle">-22,025</text>
+  <line x1="744" y1="162" x2="744" y2="174" stroke="#78350f" stroke-width="1.6"/>
+  <text x="744" y="194" fill="#78350f" font-size="10.5" text-anchor="middle">-147.4 (u=-5)</text>
+  <line x1="834" y1="158" x2="834" y2="178" stroke="#b45309" stroke-width="2.2"/>
+  <text x="834" y="194" fill="#b45309" font-size="11" font-weight="700" text-anchor="middle">0 (High Resolution)</text>
+  <line x1="924" y1="162" x2="924" y2="174" stroke="#78350f" stroke-width="1.6"/>
+  <text x="924" y="194" fill="#78350f" font-size="10.5" text-anchor="middle">+147.4 (u=5)</text>
+  <line x1="1044" y1="160" x2="1044" y2="176" stroke="#78350f" stroke-width="2"/>
+  <text x="1044" y="194" fill="#78350f" font-size="10.5" text-anchor="middle">+22,025</text>
+  <rect x="862" y="144" width="10" height="24" fill="#f59e0b"/>
+  <rect x="878" y="152" width="10" height="16" fill="#fbbf24"/>
+  <text x="875" y="139" fill="#b45309" font-size="10.5" font-weight="700" text-anchor="middle">Two-Hot Interpolation</text>
+  <text x="834" y="215" fill="#92400e" font-size="11" text-anchor="middle">One hyperparameter set handles DMC [0,1] rewards and Gym 15,000+ returns</text>
+
+  <!-- Hard Termination Masking Box -->
+  <rect x="592" y="238" width="484" height="126" rx="9" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="834" y="262" fill="#991b1b" font-size="12.5" font-weight="700" text-anchor="middle">Why Must λ_Terminal Increase 10× (0.1 → 1.0)?</text>
+  <text x="834" y="286" fill="#7f1d1d" font-size="11.5" text-anchor="middle">MPPI accumulates survival via hard rounding: d_{t+1} = d_t · (1 - round(d̃_t)).</text>
+  <text x="834" y="308" fill="#7f1d1d" font-size="11.5" text-anchor="middle">A missed fall (d̃_t = 0.49 → 0) adds nonexistent future γ³ Q(z̃₃, π) to a lethal trajectory!</text>
+  <text x="834" y="334" fill="#dc2626" font-size="11.5" font-weight="700" text-anchor="middle">Sharp terminal prediction (λ_Term=1.0) + K=10 min form a dual safeguard on Gym/Humanoid.</text>
+</svg>

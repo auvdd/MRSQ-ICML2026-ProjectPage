@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="100%" height="100%" style="font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="encGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="mpcGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="pesGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fef2f2"/>
+      <stop offset="100%" stop-color="#fee2e2"/>
+    </linearGradient>
+    <linearGradient id="rlGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#faf5ff"/>
+      <stop offset="100%" stop-color="#f3e8ff"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="1160" height="620" rx="18" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="18" width="1112" height="50" rx="10" fill="#0f172a"/>
+  <text x="44" y="49" fill="#ffffff" font-size="16" font-weight="700">MRS.Q Full-Pipeline Architecture: Simplicial Latent World Model + Dual-Site K=10 Pessimistic Search</text>
+  <rect x="935" y="29" width="184" height="28" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1027" y="48" fill="#38bdf8" font-size="12.5" font-weight="600" text-anchor="middle">ICML 2026 · Meta FAIR</text>
+
+  <!-- ================= MODULE 1: REPRESENTATION & WORLD MODEL (LEFT) ================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="24" y="86" width="356" height="510" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+    <rect x="24" y="86" width="356" height="40" rx="14" fill="url(#encGrad)"/>
+    <rect x="24" y="112" width="356" height="14" fill="url(#encGrad)"/>
+    <text x="40" y="112" fill="#1d4ed8" font-size="13.5" font-weight="700">1. Simplicial Latent World Model (H_Enc = 5)</text>
+  </g>
+
+  <!-- State Input -->
+  <rect x="46" y="142" width="136" height="52" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+  <text x="114" y="164" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">State s_t</text>
+  <text x="114" y="183" fill="#475569" font-size="11.5" text-anchor="middle">Proprio / Pixels</text>
+
+  <!-- Action Input -->
+  <rect x="218" y="142" width="140" height="52" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+  <text x="288" y="164" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Action a_t ∈ [-1,1]</text>
+  <text x="288" y="183" fill="#475569" font-size="11.5" text-anchor="middle">Linear + ELU → z_a (256)</text>
+
+  <!-- State Encoder f(s) + SEM -->
+  <rect x="46" y="218" width="152" height="78" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text x="122" y="240" fill="#1e40af" font-size="12.5" font-weight="700" text-anchor="middle">State Encoder f(s_t)</text>
+  <text x="122" y="259" fill="#1e3a8a" font-size="11.5" text-anchor="middle">3-Layer MLP + LN</text>
+  <rect x="56" y="268" width="132" height="20" rx="5" fill="#2563eb"/>
+  <text x="122" y="282" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">SEM (64×Δ₇ Simplex)</text>
+
+  <!-- State-Action Encoder g(zs, a) -->
+  <rect x="46" y="324" width="312" height="64" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+  <text x="202" y="349" fill="#312e81" font-size="13" font-weight="700" text-anchor="middle">Joint Encoder g(z_s, a_t) → z_sa ∈ ℝ⁵¹²</text>
+  <text x="202" y="370" fill="#4338ca" font-size="11.5" text-anchor="middle">Concat(z_s [512], z_a [256]) → 3-Layer MLP (LN+ELU)</text>
+
+  <!-- Linear Predictive Heads h(z_sa) -->
+  <rect x="46" y="416" width="312" height="160" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text x="202" y="438" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Linear World-Model Heads h(z_sa) (Joint End-to-End)</text>
+
+  <rect x="58" y="450" width="288" height="34" rx="7" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="202" y="471" fill="#1e3a8a" font-size="11.5" font-weight="600" text-anchor="middle">Dynamics: SEM(LN(W_p z_sa)) → z̃_{t+1}  (λ_Dyn: 1→20)</text>
+
+  <rect x="58" y="492" width="288" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="202" y="513" fill="#92400e" font-size="11.5" font-weight="600" text-anchor="middle">Reward: Two-Hot Symexp (65 Bins) → r̃_t  (λ_Rew = 0.1)</text>
+
+  <rect x="58" y="534" width="288" height="34" rx="7" fill="#fee2e2" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="202" y="555" fill="#991b1b" font-size="11.5" font-weight="600" text-anchor="middle">Terminal: round(d̃_t) ∈ {0,1} Mask  (λ_Term: 0.1→1.0)</text>
+
+  <!-- Internal Left Arrows -->
+  <line x1="114" y1="194" x2="114" y2="216" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="122" y1="296" x2="122" y2="322" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 288 194 L 288 322" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="202" y1="388" x2="202" y2="414" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+
+  <!-- ================= MODULE 2: SHORT-HORIZON MPPI SEARCH (TOP RIGHT) ================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="408" y="86" width="728" height="248" rx="14" fill="#ffffff" stroke="#86efac" stroke-width="1.8"/>
+    <rect x="408" y="86" width="728" height="40" rx="14" fill="url(#mpcGrad)"/>
+    <rect x="408" y="112" width="728" height="14" fill="url(#mpcGrad)"/>
+    <text x="426" y="112" fill="#15803d" font-size="13.5" font-weight="700">2. Online Interaction: Short-Horizon Latent MPPI Search (H = 3, I = 6 Iters, Zero Extra Noise σ_expl = 0)</text>
+  </g>
+
+  <!-- Candidate Sampling Box -->
+  <rect x="428" y="142" width="212" height="106" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="534" y="164" fill="#14532d" font-size="12.5" font-weight="700" text-anchor="middle">Hybrid Action Sampling (n = 512)</text>
+  <text x="534" y="186" fill="#166534" font-size="11.5" text-anchor="middle">• 24 Policy Rollouts N(π(z̃), 0.1²)</text>
+  <text x="534" y="207" fill="#166534" font-size="11.5" text-anchor="middle">• 488 Gaussian Rollouts N(μ⁽ⁱ⁾, σ⁽ⁱ⁾²)</text>
+  <text x="534" y="229" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">H=3 avoids exponential search blowup</text>
+
+  <!-- 3-Step Latent Rollout + Pessimistic Terminal Value -->
+  <rect x="664" y="142" width="250" height="106" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="789" y="164" fill="#991b1b" font-size="12.5" font-weight="700" text-anchor="middle">Site A: Pessimistic Search Bootstrap</text>
+  <text x="789" y="187" fill="#7f1d1d" font-size="12" text-anchor="middle">V(τ) = Σ_{t=0}² γᵗ d_t r̃_t</text>
+  <rect x="676" y="198" width="226" height="36" rx="7" fill="#dc2626"/>
+  <text x="789" y="221" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">+ γ³ d₃ · min_{i=1..10} Q_i(z̃₃, π(z̃₃))</text>
+
+  <!-- Elite Update & Action Output -->
+  <rect x="938" y="142" width="178" height="106" rx="10" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1027" y="164" fill="#0f172a" font-size="12.5" font-weight="700" text-anchor="middle">Top-64 Elite Reweighting</text>
+  <text x="1027" y="186" fill="#334155" font-size="11.5" text-anchor="middle">w ∝ exp(τ · V_elite)</text>
+  <text x="1027" y="207" fill="#334155" font-size="11.5" text-anchor="middle">Update (μ, σ) × 6 iters</text>
+  <text x="1027" y="229" fill="#15803d" font-size="11.5" font-weight="700" text-anchor="middle">Execute first action a₀* ~ π_MPC</text>
+
+  <!-- Banner Note Inside Module 2 -->
+  <rect x="428" y="264" width="688" height="52" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="772" y="286" fill="#92400e" font-size="12" font-weight="700" text-anchor="middle">Key Insight: Averaging critics inside MPPI (as in TD-MPC2) still falls for OOD phantom peaks (-0.33 on Gym);</text>
+  <text x="772" y="305" fill="#b45309" font-size="11.5" text-anchor="middle">MRS.Q enforces the pointwise minimum across all 10 critics during rollout scoring to crush OOD overestimation spikes.</text>
+
+  <!-- Arrows inside Module 2 -->
+  <line x1="640" y1="195" x2="662" y2="195" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <line x1="914" y1="195" x2="936" y2="195" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+
+
+  <!-- ================= MODULE 3: OFF-POLICY CRITIC & ACTOR LEARNING (BOTTOM RIGHT) ================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="408" y="354" width="728" height="242" rx="14" fill="#ffffff" stroke="#d8b4fe" stroke-width="1.8"/>
+    <rect x="408" y="354" width="728" height="40" rx="14" fill="url(#rlGrad)"/>
+    <rect x="408" y="380" width="728" height="14" fill="url(#rlGrad)"/>
+    <text x="426" y="380" fill="#6b21a8" font-size="13.5" font-weight="700">3. Off-Policy Training: Resolving Distribution Shift Between Search Behavior π_MPC and Policy Target π_θ</text>
+  </g>
+
+  <!-- Replay Buffer LAP -->
+  <rect x="428" y="412" width="198" height="106" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="527" y="435" fill="#581c87" font-size="12.5" font-weight="700" text-anchor="middle">Prioritized Replay (LAP)</text>
+  <text x="527" y="457" fill="#6b21a8" font-size="11.5" text-anchor="middle">Stores (s, a ← π_MPC)</text>
+  <text x="527" y="478" fill="#6b21a8" font-size="11.5" text-anchor="middle">Multi-step return H_Q = 3</text>
+  <text x="527" y="499" fill="#7e22ce" font-size="11" font-weight="600" text-anchor="middle">p(i) ∝ max(|δ_i|, 1)^0.4</text>
+
+  <!-- Pessimistic Bellman Target -->
+  <rect x="650" y="412" width="264" height="106" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8"/>
+  <text x="782" y="435" fill="#991b1b" font-size="12.5" font-weight="700" text-anchor="middle">Site B: Pessimistic Bellman Target</text>
+  <text x="782" y="457" fill="#7f1d1d" font-size="11.5" text-anchor="middle">Queries fast policy π_θ(z_{s'}) ≠ π_MPC</text>
+  <rect x="662" y="468" width="240" height="36" rx="7" fill="#dc2626"/>
+  <text x="782" y="491" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">y = R_{1:3} + γ³ · min_{i=1..10} Q_i'(z_{s', π})</text>
+
+  <!-- Policy Update -->
+  <rect x="938" y="412" width="178" height="106" rx="10" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="1027" y="435" fill="#3b0764" font-size="12.5" font-weight="700" text-anchor="middle">Deterministic Policy π_θ</text>
+  <text x="1027" y="457" fill="#4c1d95" font-size="11.5" text-anchor="middle">No BC/KL chase of π_MPC</text>
+  <text x="1027" y="478" fill="#4c1d95" font-size="11.5" text-anchor="middle">Maximizes mean (1/10) Σ Q_i</text>
+  <text x="1027" y="499" fill="#6d28d9" font-size="11" font-weight="600" text-anchor="middle">Stable terminal anchor</text>
+
+  <!-- Bottom Explanation Strip -->
+  <rect x="428" y="532" width="688" height="48" rx="9" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="772" y="553" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">Why not run MPPI inside Bellman targets? Batch(256) × MPPI(512×6) would slow training by >100×!</text>
+  <text x="772" y="571" fill="#334155" font-size="11.5" text-anchor="middle">MRS.Q keeps fast policy targets and uses K=10 full-ensemble minimization at both Sites A &amp; B to eliminate OOD bias.</text>
+
+  <!-- Cross-Module Connecting Arrows with Animated Flow Pulses -->
+  <path id="encToMpc" d="M 380 256 L 400 256 L 400 195 L 426 195" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <path id="mpcToBuf" d="M 1027 248 L 1027 342 L 527 342 L 527 410" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrowGreen)"/>
+  <line x1="626" y1="465" x2="648" y2="465" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
+  <line x1="914" y1="465" x2="936" y2="465" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+  <path d="M 428 465 L 382 465" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- Animated flow particles -->
+  <circle r="4.5" fill="#2563eb">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 380 256 L 400 256 L 400 195 L 426 195"/>
+  </circle>
+  <circle r="4.5" fill="#16a34a">
+    <animateMotion dur="3.4s" repeatCount="indefinite" path="M 1027 248 L 1027 342 L 527 342 L 527 410"/>
+  </circle>
+</svg>

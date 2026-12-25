@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRS.Q (ICML 2026) | The Surprising Difficulty of Search in Model-Based Reinforcement Learning</title>
+  <meta name="description" content="Interactive Academic Project Page & Causal Reproduction Companion for 'The Surprising Difficulty of Search in Model-Based Reinforcement Learning' (MRS.Q, ICML 2026)." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="nav-badge">ICML 2026</span>
+        <span>MRS.Q · Search &amp; Pessimistic Ensembles</span>
+      </a>
+      <div class="nav-links">
+        <a href="#paradox">Paradox &amp; N-Chain</a>
+        <a href="#deconstruction">Method Analysis</a>
+        <a href="#mppi-sandbox">MPPI Sandbox</a>
+        <a href="#videos">Videos</a>
+        <a href="#supplementary">Causal Experiments</a>
+        <a href="#explorer">61-Task Explorer</a>
+        <a href="#audit">Code Audit &amp; Cite</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="top" class="hero">
+    <div class="hero-inner">
+      <div class="venue-pill">
+        <span>ICML 2026 (PMLR Vol. 306, pp. 12685–12717)</span>
+        <span>·</span>
+        <span>Interactive Method Analysis, Visual Companion &amp; Causal Experiments</span>
+      </div>
+      <h1>The Surprising Difficulty of Search in Model-Based Reinforcement Learning</h1>
+      <div class="hero-cn-subtitle">Why can a more accurate learned world model still collapse when paired with online MPC search?</div>
+
+      <div class="authors-block">
+        <span><strong>Wei-Di Chang*</strong><sup>1,2</sup></span>
+        <span><strong>Mikael Henaff</strong><sup>1</sup></span>
+        <span><strong>Brandon Amos</strong><sup>1</sup></span>
+        <span><strong>Gregory Dudek</strong><sup>2</sup></span>
+        <span><strong>Scott Fujimoto*</strong><sup>1</sup></span>
+      </div>
+      <div class="affil-block">
+        <sup>1</sup> Meta FAIR &nbsp;&nbsp;|&nbsp;&nbsp; <sup>2</sup> McGill University, Montr&eacute;al, Canada &nbsp;&nbsp;(* Equal Contribution)
+      </div>
+
+      <div class="companion-note">
+        <strong>Project Page Scope:</strong> Because the original ICML 2026 paper has no dedicated project page, this interactive companion complements the paper with <strong>original full-pipeline vector diagrams</strong>, an <strong>extreme-value Winner's Curse derivation</strong>, <strong>three real-time browser laboratories</strong>, <strong>three PyTorch causal decoupling experiments</strong>, and <strong>continuous-control rollout videos</strong>.
+      </div>
+
+      <div class="action-buttons">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2601.21306" target="_blank" rel="noopener">
+          &#128196; Paper (arXiv:2601.21306)
+        </a>
+        <a class="btn btn-secondary" href="https://arxiv.org/pdf/2601.21306.pdf" target="_blank" rel="noopener">
+          &#128216; ICML 2026 PDF
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/facebookresearch/MRSQ" target="_blank" rel="noopener">
+          &#128187; Official Meta FAIR Code
+        </a>
+        <a class="btn btn-secondary" href="#mppi-sandbox">
+          &#127899; Launch MPPI Sandbox
+        </a>
+        <a class="btn btn-secondary" href="#supplementary">
+          &#128300; PyTorch Causal Experiments
+        </a>
+      </div>
+
+      <div class="hero-kpis">
+        <div class="kpi-card">
+          <div class="kpi-num amber">13 / 17 More Accurate</div>
+          <div class="kpi-label">MR.Q's latent dynamics model achieves lower 3-step MSE than TD-MPC2 on 13/17 diagnostic tasks, yet adding naive MPC degrades <strong>16/17</strong> tasks.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num red">+682% &rarr; -12.9%</div>
+          <div class="kpi-label">Naive MPC triggers <strong>+682%</strong> value overestimation on Walker2d-v4; MRS.Q suppresses bias into a safe mildly negative range via dual-site K=10 min.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num green">0.31 &rarr; 0.58 (+87%)</div>
+          <div class="kpi-label">On 61-DoF HumanoidBench-Hand, MRS.Q outperforms MR.Q (0.31), TD-MPC2 (0.22), TD-M(PC)&sup2; (0.44), and SimbaV2 (0.18).</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">0.0000 Oracle Proof</div>
+          <div class="kpi-label">Our new <strong>Oracle Physics Decoupling</strong> experiment proves that even with zero dynamics error, K=2 MPC still overestimates and crashes.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 1: CORE PARADOX & LAB 1 ==================== -->
+  <section id="paradox" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 01 &middot; The Core Paradox</span>
+        <h2 class="section-title">Challenging Conventional Wisdom: Why a Better World Model Cannot Save Naive Search</h2>
+        <p class="section-desc">
+          Model-based reinforcement learning (MBRL) traditionally blames planning failure on <strong>compounding dynamics error</strong> over long rollouts. Through theoretical counterexamples and controlled diagnostics, MRS.Q shows that <strong>exponential search-space blowup</strong> and <strong>distribution-shift value overestimation</strong> are the true bottlenecks determining whether online search helps or hurts.
+        </p>
+      </div>
+
+      <!-- Interactive Lab 1: Absorbing N-Chain -->
+      <div class="sandbox-shell" style="margin-bottom: 2rem;">
+        <div class="sandbox-topbar">
+          <h3>Interactive Lab 1: Absorbing N-Chain &mdash; Even with a Perfect Model &amp; Perfect Value Function, Long-Horizon Random Search Collapses</h3>
+          <span class="sandbox-tag">Interactive Monte-Carlo &amp; Exact Formula</span>
+        </div>
+        <div class="sandbox-body">
+          <p style="margin-top:0;font-size:0.92rem;color:#334155;">
+            In the Absorbing N-Chain (Section 4.1 of the paper), only a single action <code>a&#8320;</code> advances along the chain while the remaining <code>A - 1</code> actions permanently drop into a zero-return absorbing state <code>s_absorb</code>. Even with <strong>100% exact dynamics and value functions</strong>, the probability that <code>m</code> sampled trajectories of horizon <code>n</code> discover at least one nonzero-value path is only
+            <code>P = 1 - (1 - (1/A)&#8319;)&#7504;</code>. Adjust the sliders below and fire a rollout burst to observe the exponential collapse from <code>n=3</code> to <code>n=10</code>:
+          </p>
+
+          <div class="preset-row">
+            <button id="ncLaunchBtn" class="chip-btn action">&#128640; Launch Rollout Particle Burst</button>
+            <button id="ncPresetN3" class="chip-btn">Paper Ex. 1: Short Horizon n=3, A=10, m=1000 (63.2%)</button>
+            <button id="ncPresetN10" class="chip-btn">Paper Ex. 2: Long Horizon n=10, A=10, m=1000 (10&#8315;&#8311; Failure!)</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Planning Horizon (n)</span><span id="ncValN" class="ctrl-val">3</span></div>
+              <input id="ncHorizon" type="range" min="1" max="10" step="1" value="3" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Branching Actions (A)</span><span id="ncValA" class="ctrl-val">10</span></div>
+              <input id="ncActions" type="range" min="2" max="25" step="1" value="10" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Sampled Trajectories (m)</span><span id="ncValM" class="ctrl-val">1000</span></div>
+              <input id="ncSamples" type="range" min="20" max="2000" step="20" value="1000" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Policy Prior Guidance (Extension)</span><span id="ncValG" class="ctrl-val">0%</span></div>
+              <input id="ncGuidance" type="range" min="0" max="0.8" step="0.05" value="0" />
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="nchainCanvas" width="980" height="320"></canvas>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="tele-box">
+              <div class="tele-title">Single-Sequence Survival (p&#8319;)</div>
+              <div id="ncSingleSeqProb" class="tele-value">0.10%</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Analytical Discovery Probability</div>
+              <div id="ncExactProb" class="tele-value">63.23%</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Live Monte-Carlo Trial Result</div>
+              <div id="ncEmpRate" class="tele-value" style="font-size:0.96rem;">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnostic Paradox Figure -->
+      <div class="diagram-frame">
+        <img class="zoomable" src="assets/figures/fig_diag_paradox.png" alt="Model Accuracy Paradox vs Value Overestimation Correlation" />
+        <div class="diagram-caption">
+          <strong>Figure 1 &middot; Re-Analysis of the 17 Diagnostic Continuous-Control Tasks:</strong>
+          (A) 3-step latent dynamics MSE shows no negative correlation with relative MPC gain (Spearman <code>&rho; = +0.30, p = 0.089</code>): MR.Q's dynamics model is more accurate than TD-MPC2 on 13/17 tasks, yet plugging in identical MPPI search degrades 16/17 tasks (HalfCheetah drops by <code>-8395</code>, Walker2d by <code>-5870</code>).
+          (B) The true predictor is <strong>behavior-policy value overestimation</strong> (Spearman <code>&rho; = -0.84, p = 8.5 &times; 10&#8315;&sup1;&#8304;</code>): MPPI actively queries out-of-distribution (OOD) actions outside <code>supp(&pi;_&theta;)</code>, triggering <code>+104%</code> to <code>+682%</code> overestimation on early-termination tasks, whereas MRS.Q restores mildly negative, safe value estimates across every environment. <em>(Click any figure to zoom.)</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: METHOD DECONSTRUCTION ==================== -->
+  <section id="deconstruction" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 02 &middot; Beyond-the-Paper Method Deconstruction</span>
+        <h2 class="section-title">Full-Pipeline Architecture, Extreme-Value Analysis &amp; Simplicial Geometry</h2>
+        <p class="section-desc">
+          The original paper omits an end-to-end architecture figure and does not quantitatively derive why clipped double Q-learning (<code>K=2</code>) works without search yet collapses under MPPI unless scaled to <code>K=10</code> full-ensemble minimization. Below we reconstruct the entire system and derive the underlying statistics.
+        </p>
+      </div>
+
+      <!-- Original Diagram 1: Full Architecture -->
+      <div class="diagram-frame" style="margin-bottom: 1.8rem;">
+        <img class="zoomable" src="assets/diagrams/fig1_mrsq_architecture.svg" alt="MRS.Q Full Pipeline Architecture Diagram" />
+        <div class="diagram-caption">
+          <strong>Figure 2 (Original Vector Diagram) &middot; MRS.Q Full-Pipeline Architecture &amp; Dual-Site Pessimistic Minimization:</strong>
+          Left: state-action representation encoder using product-simplex <code>SEM (64&times;&Delta;&#8327;)</code> normalization and linear predictive heads for next latent state <code>z&#771;_{t+1}</code>, 65-bin Two-Hot Symexp reward <code>r&#771;_t</code>, and hard-rounded termination mask <code>d&#771;_t</code>. Top-right: online <code>H=3</code> MPPI search applying <strong>Site A</strong> full-ensemble minimization <code>min_{i=1..10} Q_i</code> at the terminal bootstrap. Bottom-right: off-policy LAP replay applying <strong>Site B</strong> full-ensemble minimization in the Bellman target while keeping actor gradients smooth via the ensemble mean.
+        </div>
+      </div>
+
+      <!-- Original Diagram 2: 4-Paradigm Comparison -->
+      <div class="diagram-frame" style="margin-bottom: 1.8rem;">
+        <img class="zoomable" src="assets/diagrams/fig2_distribution_shift_loop.svg" alt="Four Paradigms Distribution Shift Comparison" />
+        <div class="diagram-caption">
+          <strong>Figure 3 (Original Mechanism Comparison) &middot; Action-Value Landscapes Across Four Continuous-Control Paradigms:</strong>
+          Explains why policy-alignment MBRL (TD-M(PC)&sup2;, BMPC, BOOM forcing <code>&pi;_&theta; &approx; &pi;_MPC</code>) struggles with high-frequency volatility as the learned world model updates online, whereas MRS.Q leaves <code>&pi;_&theta;</code> unconstrained and directly flattens OOD critic overestimation via a 10-critic lower envelope.
+        </div>
+      </div>
+
+      <!-- Deep Math Expansion Grid -->
+      <div class="grid-2" style="margin-bottom: 1.8rem;">
+        <div class="math-card">
+          <h3 style="margin-top:0;font-size:1.15rem;color:#1e3a8a;">Derivation 1: Extreme-Value Winner's Curse &amp; Why K=10</h3>
+          <p style="font-size:0.9rem;color:#334155;">
+            Why does <code>K=2</code> control bias in model-free TD3/MR.Q yet fail dramatically under MPPI? Model the epistemic approximation error of each independently initialized critic at an OOD action <code>a &notin; supp(&pi;_&theta;)</code> as <code>&epsilon;_i(a) ~ N(0, &sigma;&sup2;)</code>:
+          </p>
+          <div class="math-formula">
+P( min_{i=1..K} &epsilon;_i(a) &gt; +t&middot;&sigma; ) = [ 1 - &Phi;(t) ]^K
+E[ max_{m=1..M_eff} min_{i=1..K} &epsilon;_{m,i} ]  (MPPI maximizes over n=512 rollouts!)
+          </div>
+          <p style="font-size:0.89rem;color:#334155;margin-bottom:0;">
+            <strong>Quantitative Worked Example (+1&sigma; phantom spike, <code>1 - &Phi;(1) = 0.1587</code>):</strong><br/>
+            &bull; <strong>K = 2 (MR.Q + Naive MPC):</strong> A positive OOD spike survives pair minimization with probability <code>0.1587&sup2; = 2.52%</code>. Across <code>n = 512</code> MPPI candidates per step, the planner expects <code>512 &times; 2.52% &approx; 12.9</code> false spikes above <code>+1&sigma;</code> every single timestep, hijacking Top-64 elite reweighting.<br/>
+            &bull; <strong>K = 10 (MRS.Q):</strong> Simultaneous survival across 10 independent critics plunges to <code>0.1587&sup1;&#8304; = 1.01 &times; 10&#8315;&#8312;</code> (a <strong>2.5-million-fold</strong> suppression). Scaling further to <code>K = 20</code> doubles critic compute with diminishing returns and mild over-conservatism.
+          </p>
+        </div>
+
+        <div class="math-card">
+          <h3 style="margin-top:0;font-size:1.15rem;color:#1e3a8a;">Derivation 2: Dual-Site Minimization &amp; Implicit Search Exploration</h3>
+          <p style="font-size:0.9rem;color:#334155;">
+            Two architectural divergences separate MRS.Q from TD-MPC2 in how value ensembles interact with planning:
+          </p>
+          <div class="math-formula">
+TD-MPC2 : Target uses min_{i&isin;Sub(2)} Q_i ,  MPPI uses (1/5) &Sigma;_{i=1}^5 Q_i
+MRS.Q   : Both Target &amp; MPPI enforce  min_{i&isin;{1..10}} Q_i(z&#771;_H, &pi;(z&#771;_H))
+          </div>
+          <p style="font-size:0.89rem;color:#334155;margin-bottom:0;">
+            <strong>1. Asymmetric-Site Vulnerability:</strong> Using the ensemble mean inside MPPI (TD-MPC2 style) allows even a single high-variance OOD critic outlier to leak <code>1/K</code> of its error into trajectory scores <code>V(&tau;)</code>. Ablating Site A back to mean drops Gym aggregate score by <strong>-0.33</strong> (Humanoid collapses from <code>10,526</code> to <code>2,730</code>).<br/>
+            <strong>2. Implicit Exploration (<code>&sigma;_expl: 0.2 &rarr; 0</code>):</strong> Because the latent world model evolves continuously during training, MPPI's planned actions shift naturally across updates, supplying structured exploration without additive Gaussian noise (removing <code>N(0, 0.2&sup2;)</code> gains <strong>+0.13</strong> on Gym).
+          </p>
+        </div>
+      </div>
+
+      <!-- Original Diagram 3: SEM & Two-Hot -->
+      <div class="diagram-frame">
+        <img class="zoomable" src="assets/diagrams/fig3_sem_simplex_geometry.svg" alt="SEM Simplex Geometry and Symexp Two-Hot Reward Decoding" />
+        <div class="diagram-caption">
+          <strong>Figure 4 (Original Geometry &amp; Numerical Diagram) &middot; Simplicial Embedding (<code>&Delta;&#8327;&#8310;&#8308;</code>) Norm Bounds, Two-Hot Symexp Rewards, and Hard Termination Masking:</strong>
+          Left: splitting the 512D latent state into 64 independent 8D Softmax simplices strictly bounds <code>&radic;8 &le; &Vert;z_s&Vert;&#8322; &le; 8</code>, preventing multi-step rollout norm blowup while necessitating <code>&lambda;_Dyn: 1 &rarr; 20</code> to compensate for smaller entry magnitudes. Right: 65 uniform bins mapped via <code>symexp(u)</code> span <code>[-22,025, +22,025]</code>, while raising <code>&lambda;_Term: 0.1 &rarr; 1.0</code> prevents hard rounding <code>round(d&#771;_t)</code> from missing fatal cliff falls.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: INTERACTIVE LAB 2 (MPPI SANDBOX) ==================== -->
+  <section id="mppi-sandbox" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 03 &middot; Real-Time Interactive Planning Laboratory</span>
+        <h2 class="section-title">Interactive Lab 2: Action-Space Value Landscape &amp; 6-Iteration MPPI Solver Sandbox</h2>
+        <p class="section-desc">
+          Interactively adjust Critic ensemble size <code>K</code>, aggregation rule (Full Min vs. Random Pair Min vs. Ensemble Mean), trajectory sampling budget <code>N</code>, and OOD epistemic noise scale to watch the live 6-iteration MPPI Gaussian proposal either fall into an OOD cliff phantom spike or safely lock onto the true optimal action basin.
+        </p>
+      </div>
+
+      <div class="sandbox-shell">
+        <div class="sandbox-topbar">
+          <h3>MPPI Trajectory Optimizer &times; Epistemic Critic Ensemble Laboratory</h3>
+          <span class="sandbox-tag">60fps Real-Time MPPI Solver</span>
+        </div>
+        <div class="sandbox-body">
+          <div class="preset-row">
+            <button id="mpPresetNaive" class="chip-btn">&#9888;&#65039; Preset 1: MR.Q + Naive MPC (K=2, Cliff Trap!)</button>
+            <button id="mpPresetTdmpc2" class="chip-btn">&#9889; Preset 2: TD-MPC2 Search Mean (K=5, Optimistic Bias)</button>
+            <button id="mpPresetMrsq" class="chip-btn active">&#128737;&#65039; Preset 3: MRS.Q Pessimistic Search (K=10, Full Min)</button>
+            <button id="mpPlayBtn" class="chip-btn action">&#9654; Animate 6 MPPI Iterations</button>
+            <button id="mpStepBtn" class="chip-btn">&#9197; Step +1 Iter</button>
+            <button id="mpReseedBtn" class="chip-btn">&#127922; Reseed Critics</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Critic Ensemble Size (K)</span><span id="mpValK" class="ctrl-val">10</span></div>
+              <input id="mpK" type="range" min="1" max="20" step="1" value="10" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Terminal Value Aggregation</span></div>
+              <select id="mpAgg" class="ctrl-select">
+                <option value="min" selected>Full Ensemble Min (MRS.Q)</option>
+                <option value="pair_min">Random Pair Min (REDQ / TD-MPC2 Target)</option>
+                <option value="mean">Ensemble Mean (TD-MPC2 Online Search)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>MPPI Sampling Budget (N)</span><span id="mpValN" class="ctrl-val">512</span></div>
+              <input id="mpSamples" type="range" min="32" max="1024" step="32" value="512" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>OOD Epistemic Noise (&sigma;_OOD)</span><span id="mpValNoise" class="ctrl-val">1.35&times;</span></div>
+              <input id="mpNoise" type="range" min="0.4" max="2.2" step="0.05" value="1.35" />
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="mppiCanvas" width="1040" height="400"></canvas>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="tele-box">
+              <div class="tele-title">MPPI Iteration</div>
+              <div id="mpIterReadout" class="tele-value">6 / 6</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Selected First Action a&#8320;*</div>
+              <div id="mpChosenAct" class="tele-value">+0.045</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Estimated Value V&#770;(a&#8320;*)</div>
+              <div id="mpEstVal" class="tele-value">50.1</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">True Return Q*(a&#8320;*)</div>
+              <div id="mpTrueVal" class="tele-value">51.2</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Overestimation (V&#770; - Q*)</div>
+              <div id="mpOverBias" class="tele-value">-1.1</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">Safety Diagnosis</div>
+              <div id="mpSafetyBadge" class="tele-value" style="font-size:0.9rem;">Locked Safe Optimum</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: EXPERIMENTAL VIDEOS ==================== -->
+  <section id="videos" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 04 &middot; Simulation &amp; Planning Videos</span>
+        <h2 class="section-title">Continuous-Control Rollout Comparisons &amp; Internal Planning Dynamics</h2>
+        <p class="section-desc">
+          Rendered directly from our PyTorch reproduction weights, these three videos contrast closed-loop continuous control under early-termination risk, MPPI proposal convergence across real neural value landscapes, and multi-step simplicial manifold stability.
+        </p>
+      </div>
+
+      <div class="video-card" style="margin-bottom: 1.5rem;">
+        <video controls autoplay loop muted playsinline poster="assets/videos/poster_video1.png">
+          <source src="assets/videos/video1_balance_cliff_rollout.mp4" type="video/mp4" />
+        </video>
+        <div class="video-info">
+          <h4>&#127916; Video 1: Synchronized 3-Policy Continuous-Control Balance-Cliff Rollout (MR.Q vs. MR.Q + Naive MPC vs. MRS.Q)</h4>
+          <p>
+            In a nonlinear thrust-pitch locomotion task with an early-termination cliff (<code>|&theta;| &gt; 0.52 rad</code>): (1) <strong>MR.Q</strong> maintains conservative upright balance without lookahead (return <code>95.8</code>); (2) <strong>MR.Q + Naive MPC (K=2)</strong> is lured by an OOD overestimation spike into aggressive forward thrusts, tipping past the cliff and terminating at Step 16 (return <code>-4.0</code>); (3) <strong>MRS.Q (K=10)</strong> flattens the OOD cliff region with its 10-critic lower bound and uses 3-step lookahead to sprint safely with zero falls (return <code>111.4</code>).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="video-card">
+          <video controls autoplay loop muted playsinline poster="assets/videos/poster_video2.png">
+            <source src="assets/videos/video2_mppi_value_surface_evolution.mp4" type="video/mp4" />
+          </video>
+          <div class="video-info">
+            <h4>&#127916; Video 2: 6-Iteration MPPI Proposal Convergence on Trained PyTorch Value Surfaces</h4>
+            <p>
+              Evaluated on our trained 20-head PyTorch critic near a balance cliff: under <code>K=2</code> (left), a spurious OOD peak at <code>a &approx; +0.95</code> (<code>V&#770;=84.8</code> vs. true <code>Q*=5.3</code>, bias <code>+79.5</code>) pulls the MPPI Gaussian density straight over the cliff; under <code>K=10</code> (right), the lower envelope stays safely below <code>Q*</code> across the cliff and converges cleanly to the safe high-return basin (bias <code>-0.5</code>).
+            </p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <video controls autoplay loop muted playsinline poster="assets/videos/poster_video3.png">
+            <source src="assets/videos/video3_sem_latent_simplex_rollout.mp4" type="video/mp4" />
+          </video>
+          <div class="video-info">
+            <h4>&#127916; Video 3: Simplicial Embedding (SEM, &Delta;&#8327;&#8310;&#8308;) vs. Unbounded Latent Rollout Drift</h4>
+            <p>
+              Compares an unbounded linear transition encoder against MRS.Q's <code>SEM</code> product-simplex projection over 8 open-loop rollout steps: unconstrained transitions drift outward and inflate downstream linear value distortion, whereas SEM anchors every imagined latent state inside the simplex manifold, cutting 8-step value distortion nearly 3&times; (<code>0.2466 &rarr; 0.0880</code>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: SUPPLEMENTARY EXPERIMENTS ==================== -->
+  <section id="supplementary" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 05 &middot; Supplementary PyTorch Causal Experiments</span>
+        <h2 class="section-title">Three Controlled Experiments: Oracle Zero-Error Physics, Winner's Curse Phase Transition &amp; SEM Stability</h2>
+        <p class="section-desc">
+          The original paper diagnoses search failure by correlating MR.Q and TD-MPC2 diagnostics across benchmarks. To establish direct causal proof beyond correlation, we implemented MRS.Q's core architecture in PyTorch on an exact-physics balance-cliff control suite and ran three controlled interventions not included in the original paper.
+        </p>
+      </div>
+
+      <!-- Exp A -->
+      <div class="card" style="margin-bottom: 1.8rem;">
+        <h3 style="margin-top:0;color:#0f172a;">Experiment A: Oracle Zero-Error Physics MPC vs. Learned Latent MPC (Strict Causal Decoupling)</h3>
+        <p style="font-size:0.93rem;color:#334155;">
+          <strong>Hypothesis:</strong> If we replace the learned latent world model with a <strong>100% exact ground-truth physics simulator (Oracle Physics, Dynamics MSE = 0.000000)</strong> while keeping the exact same off-policy <code>K=2</code> critic, does online MPC still collapse? We trained 5 controlled regimes across 3 seeds:
+        </p>
+        <div class="diagram-frame">
+          <img class="zoomable" src="assets/figures/fig_exp_a_oracle_decoupling.png" alt="Supplementary Experiment A: Oracle vs Learned MPC Causal Decoupling" />
+        </div>
+        <div class="callout red" style="margin-bottom:0;margin-top:1rem;">
+          <div class="callout-title">Key Causal Finding: Zero Dynamics Error Cannot Save Naive K=2 Search!</div>
+          <div style="font-size:0.9rem;color:#7f1d1d;">
+            Even with a <strong>zero-error Oracle physics simulator (red dashed curve, MR.Q + Oracle Physics MPC)</strong>, 3-step MPPI still queries the terminal critic <code>Q(s&#8323;, &pi;(s&#8323;))</code> on unvisited high-momentum cliff states, causing <strong>+577.2%</strong> value overestimation, a <strong>66.7%</strong> fall rate, and a collapsed return of <strong>37.7</strong> (far worse than search-free MR.Q's <strong>90.8</strong>). Conversely, <strong>MRS.Q Full (K=10)</strong> uses an imperfect learned latent model yet drives value bias to a safe <strong>-11.3%</strong>, eliminates falls completely (<strong>0.0%</strong>), and achieves the highest return (<strong>98.7</strong>, beating both MR.Q and K=10 Mean-in-MPC at <strong>29.5</strong>). This provides direct causal proof that search-induced value shift&mdash;not dynamics error&mdash;drives planning failure.
+          </div>
+        </div>
+      </div>
+
+      <!-- Exp B -->
+      <div class="card" style="margin-bottom: 1.8rem;">
+        <h3 style="margin-top:0;color:#0f172a;">Experiment B: Two-Dimensional Winner's Curse Phase Transition (Search Budget N &times; Ensemble Size K)</h3>
+        <p style="font-size:0.93rem;color:#334155;">
+          <strong>Motivation:</strong> The original paper fixes MPPI budget at <code>N = 512</code> and sweeps <code>K &isin; {2, 5, 10, 20}</code>. We ask: <strong>does searching harder (increasing sampling budget N) always improve control?</strong> Using a 20-head PyTorch critic ensemble near balance-cliff states, we sweep <code>K &isin; [1, 20] &times; N &isin; {16, 64, 192, 512}</code>:
+        </p>
+        <div class="diagram-frame">
+          <img class="zoomable" src="assets/figures/fig_exp_b_winners_curse.png" alt="Supplementary Experiment B: Winner's Curse K x N Phase Transition" />
+        </div>
+        <div class="callout" style="margin-bottom:0;margin-top:1rem;">
+          <div class="callout-title">Search-Budget Inversion Phenomenon:</div>
+          <div style="font-size:0.9rem;color:#1e3a8a;">
+            For small critic ensembles (<code>K &le; 3</code>), <strong>increasing the MPPI sampling budget <code>N</code> from 16 to 512 monotonically degrades true environment return</strong>&mdash;denser search samples uncover sharper OOD overestimation spikes ("searching harder makes the agent crash more reliably"). Only past the critical phase threshold <code>K &ge; 5&ndash;10</code> does larger <code>N</code> invert into positive true-return gains, explaining why <code>K = 10</code> unlocks large-budget <code>N = 512</code> planning.
+          </div>
+        </div>
+      </div>
+
+      <!-- Exp C -->
+      <div class="card">
+        <h3 style="margin-top:0;color:#0f172a;">Experiment C: Multi-Step Simplicial Embedding (SEM) Stability &amp; 4-Suite Benchmark Overview</h3>
+        <div class="diagram-frame">
+          <img class="zoomable" src="assets/figures/fig_exp_c_sem_and_domains.png" alt="Supplementary Experiment C: SEM Multi-step Drift and 4-Benchmark Summary" />
+        </div>
+        <p style="font-size:0.9rem;color:#334155;margin-bottom:0;margin-top:0.9rem;">
+          Left: over 8 open-loop imagination steps, unbounded latent transitions exhibit growing L2 scale drift (<code>0.0198 &rarr; 0.0272</code>, +37% from step 3 to 8), whereas <code>SEM (G=8, &lambda;_Dyn=20)</code> stays stationary (<code>0.0331 &rarr; 0.0321</code>) and reduces 8-step downstream linear value readout distortion nearly 3&times; (<code>0.2466 &rarr; 0.0880</code>). Right: across 61 official continuous-control tasks, MRS.Q's advantage is widest on high-dimensional and early-termination suites (MuJoCo Gym and 61-DoF HumanoidBench-Hand), while matching top baselines on smooth, non-terminating DMC tasks.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: 61-TASK INTERACTIVE EXPLORER ==================== -->
+  <section id="explorer" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 06 &middot; Official Benchmark Data Explorer</span>
+        <h2 class="section-title">Interactive Lab 3: Full 61-Task &times; 10-Seed Official Learning Curve Explorer</h2>
+        <p class="section-desc">
+          Parsed directly from all raw 10-seed evaluation logs released in <code>facebookresearch/MRSQ/results/*.txt</code>. Select any benchmark suite and individual environment to inspect 1M-step learning curves, 95% confidence ribbons, and baseline reference scores.
+        </p>
+      </div>
+
+      <div class="sandbox-shell" style="margin-bottom: 2rem;">
+        <div class="sandbox-topbar">
+          <h3>61-Task &times; 10-Seed Official Learning Curve Explorer</h3>
+          <span class="sandbox-tag">Real Meta FAIR 10-Seed Logs</span>
+        </div>
+        <div class="sandbox-body">
+          <div class="controls-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Benchmark Suite</span></div>
+              <select id="bmDomainSelect" class="ctrl-select">
+                <option value="gym_curves" selected>MuJoCo Gym (5 Classic Early-Termination Tasks)</option>
+                <option value="hb_hand_curves">HumanoidBench - With Hand (14 Tasks, 61-DoF)</option>
+                <option value="hb_nohand_curves">HumanoidBench - No Hand (14 Locomotion Tasks)</option>
+                <option value="dmc_curves">DeepMind Control Suite (28 Dense-Reward Tasks)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Environment Task</span></div>
+              <select id="bmTaskSelect" class="ctrl-select"></select>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="bmCurveCanvas" width="980" height="330"></canvas>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="tele-box">
+              <div class="tele-title">Evaluation Protocol</div>
+              <div id="bmStatSeeds" class="tele-value">10 Seeds &times; 1M Steps</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">MRS.Q 1M Final Score (&plusmn;SD)</div>
+              <div id="bmStatFinal" class="tele-value">--</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-title">10-Seed Range [Min, Max]</div>
+              <div id="bmStatRange" class="tele-value">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggregate & Ablation Tables -->
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-top:0;margin-bottom:0.8rem;">4-Suite Aggregate Scores at 1M Steps (10 Seeds, 95% Bootstrap CI)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Online Search</th>
+                  <th>Gym (TD3-Norm)</th>
+                  <th>DMC (/1k)</th>
+                  <th>HB (No Hand)</th>
+                  <th>HB (Hand)</th>
+                </tr>
+              </thead>
+              <tbody id="aggBenchmarkTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-top:0;margin-bottom:0.8rem;">Component Ablations &amp; Transfer Delta &Delta; (vs. Full MRS.Q, 5 Seeds)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ablation / Transfer Variant</th>
+                  <th>Gym &Delta;</th>
+                  <th>DMC &Delta;</th>
+                  <th>HB (No Hand) &Delta;</th>
+                  <th>HB (Hand) &Delta;</th>
+                </tr>
+              </thead>
+              <tbody id="ablationTableBody"></tbody>
+            </table>
+          </div>
+          <p style="font-size:0.82rem;color:#475569;margin:0.75rem 0 0;">
+            Note: The final row <code>TD-MPC2 + Full Min(10)</code> transfers MRS.Q's dual-site 10-critic minimization directly into TD-MPC2, improving all four suites (including <code>+0.11</code> / +50% on HumanoidBench-Hand) and confirming algorithm-agnostic generality.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 7: CODE AUDIT & CITATION ==================== -->
+  <section id="audit" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Section 07 &middot; Official Source Audit &amp; Citation</span>
+        <h2 class="section-title">Line-by-Line Code Mapping &amp; Reproduction Edge-Case Audit</h2>
+        <p class="section-desc">
+          We audited the official <code>facebookresearch/MRSQ</code> implementation line-by-line to map key equations to exact PyTorch operations and document two implementation edge cases useful for researchers reproducing the codebase.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.6rem;">
+        <div class="card">
+          <h4 style="margin-top:0;">Exact Mechanism-to-Code Mapping (<code>MRSQ/MRSQ.py</code>)</h4>
+          <pre class="code-block"># 1. Product-Simplex Projection SEM (MRSQ.py: L108-112)
+def sem(x: torch.Tensor, groups: int = 8):
+    shp = x.shape
+    x = x.reshape(*shp[:-1], -1, groups)
+    return F.softmax(x, dim=-1).reshape(*shp)  # 64 groups x Delta_7
+
+# 2. Site A: MPPI Terminal Bootstrap Full-Ensemble Min (MRSQ.py: L331-340)
+if self.replay_buffer.env_terminates:
+    not_done *= (1 - torch.round(pred_d)).clamp(0, 1)  # Hard terminal mask
+policy = self.policy.act(zs)
+zsa = self.encoder(zs, policy)
+q_min = self.value(zsa).min(1, keepdim=True).values    # K=10 pointwise min
+value = (cumulative_reward + discount * not_done * self.reward_scale * q_min) / self.reward_scale
+
+# 3. Site B: Off-Policy Bellman Target Full-Ensemble Min (MRSQ.py: L451-469)
+next_zsa = self.encoder_target(next_zs, next_action)
+value_target = self.value_target(next_zsa).min(1, keepdim=True).values
+# Note: Actor update maximizes the ensemble MEAN (-policy_value.mean()) for low-variance gradients.</pre>
+        </div>
+
+        <div class="card">
+          <h4 style="margin-top:0;">&#128269; Official Codebase Audit Notes (For Reproducibility)</h4>
+          <div class="callout amber" style="margin-top:0;">
+            <div class="callout-title">Finding 1: Unprotected CUDA Memory Query on CPU Mode (<code>MRSQ/buffer.py: L34, L256-260</code>)</div>
+            <div style="font-size:0.86rem;color:#78350f;">
+              Although <code>main.py</code> accepts <code>--device cpu</code>, <code>ReplayBuffer.__init__</code> invokes <code>check_memory()</code> which unconditionally calls <code>torch.cuda.mem_get_info()</code>. On CPU-only machines this raises a <code>RuntimeError / AssertionError</code>. Adding a one-line guard <code>if not torch.cuda.is_available(): return False</code> resolves CPU execution cleanly.
+            </div>
+          </div>
+          <div class="callout" style="margin-bottom:0;">
+            <div class="callout-title">Finding 2: Off-by-One Upper Clamp in TwoHot Scatter (<code>MRSQ/MRSQ.py: L525, L529</code>)</div>
+            <div style="font-size:0.86rem;color:#1e3a8a;">
+              In <code>TwoHot.transform()</code>, Line 525 clamps the upper bin index to <code>self.num_bins - 1</code> (64), whereas Line 529 calls <code>two_hot.scatter_(1, (ind+1).clamp(0, self.num_bins), weight)</code> with upper limit <code>self.num_bins</code> (65). While standard rewards rarely exceed <code>symexp(10) &approx; 22,025.5</code>, a step reward above <code>e&sup1;&#8304; - 1</code> with <code>ind = 64</code> will trigger an index out-of-bounds error unless clamped to <code>self.num_bins - 1</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BibTeX Citation -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+          <h4 style="margin:0;">Citation (BibTeX &middot; ICML 2026)</h4>
+          <button id="copyBibBtn" class="chip-btn action">&#128203; Copy BibTeX</button>
+        </div>
+        <pre id="bibtexText" class="code-block">@inproceedings{chang2026surprising,
+  title     = {The Surprising Difficulty of Search in Model-Based Reinforcement Learning},
+  author    = {Chang, Wei-Di and Henaff, Mikael and Amos, Brandon and Dudek, Gregory and Fujimoto, Scott},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  pages     = {12685--12717},
+  year      = {2026},
+  publisher = {PMLR},
+  url       = {https://arxiv.org/abs/2601.21306}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightboxImg" src="" alt="Zoomed Diagram" />
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#f8fafc;">MRS.Q (ICML 2026) Interactive Method Analysis &amp; Causal Companion</strong><br/>
+        Original Authors: Wei-Di Chang*, Mikael Henaff, Brandon Amos, Gregory Dudek, Scott Fujimoto* (Meta FAIR &amp; McGill University)<br/>
+        Paper: <a href="https://arxiv.org/abs/2601.21306" target="_blank" rel="noopener">arXiv:2601.21306</a> &nbsp;|&nbsp;
+        Official Code: <a href="https://github.com/facebookresearch/MRSQ" target="_blank" rel="noopener">github.com/facebookresearch/MRSQ</a>
+      </div>
+      <div style="text-align:right;">
+        Deep Learning and Applications (Fall 2026) Course Project<br/>
+        All custom vector diagrams, interactive sandboxes, PyTorch causal experiments &amp; videos created independently.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
